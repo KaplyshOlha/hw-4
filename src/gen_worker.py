@@ -30,7 +30,7 @@ def main():
     print(f"model loaded, eos={eos}", flush=True)
 
     stop_ids = set(eos) | {tt.pad_token_id}
-    special = sorted({t for t in tt.all_special_tokens if t}, key=len, reverse=True)
+    special = sorted({t for t in getattr(tt, "all_special_tokens", []) if t}, key=len, reverse=True)
 
     def decode(ids):
         cut = []
