@@ -338,7 +338,7 @@ def run_jobs(jobs, workdir, poll=60):
         raise RuntimeError(f"failed jobs: {failed}")
 
 
-def generate(model, jobs, workdir, batch_size=24, max_seq=2048, tag="gen"):
+def generate(model, jobs, workdir, batch_size=8, max_seq=2048, tag="gen"):
     os.makedirs(workdir, exist_ok=True)
     n = gpu_count()
     results = {}

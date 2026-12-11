@@ -62,7 +62,7 @@ zero-shot CoT, few-shot (3 приклади тієї ж теми з train), tool
 """),
     code("""
 SMOKE = True
-BATCH_SIZE = 24
+BATCH_SIZE = 8
 SC_K = 5
 """),
     INSTALL,
@@ -73,7 +73,7 @@ SC_K = 5
     md("## Стратегії"),
     code("""
 STRATEGIES = {
-    "zero_shot_cot": dict(mode="text", build=H.msgs_cot, n=1, temperature=0.0, max_new_tokens=640),
+    "zero_shot_cot": dict(mode="text", build=H.msgs_cot, n=1, temperature=0.0, max_new_tokens=512),
     "few_shot": dict(mode="text", build=lambda r: H.msgs_fewshot(r, pool), n=1, temperature=0.0, max_new_tokens=256),
     "tool_code": dict(mode="tool", build=H.msgs_tool, n=1, temperature=0.0, max_new_tokens=384),
     "tool_code_sc": dict(mode="tool", build=H.msgs_tool, n=SC_K, temperature=0.7, max_new_tokens=384),
@@ -188,7 +188,7 @@ NB2 = [
 """),
     code("""
 SMOKE = True
-BATCH_SIZE = 24
+BATCH_SIZE = 8
 N_SYN_PER_SKILL = 30
 RUN_ABLATION = True
 EPOCHS = 2

@@ -9,7 +9,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
     ap.add_argument("--tasks", required=True)
-    ap.add_argument("--batch_size", type=int, default=24)
+    ap.add_argument("--batch_size", type=int, default=8)
     ap.add_argument("--max_seq", type=int, default=2048)
     ap.add_argument("--load_in_4bit", action="store_true")
     args = ap.parse_args()
@@ -68,6 +68,20 @@ def main():
             h = len(prompts) // 2
             return gen_batch(prompts[:h], n_new, temperature) + gen_batch(prompts[h:], n_new, temperature)
 
+    def gen_safe(prompts, n_new, temperature):
+        outs = gen_batch(prompts, n_new, temperature)
+        bad = [i for i, o in enumerate(outs) if not o.strip()]
+        if bad and len(prompts) > 1:
+            torch.cuda.empty_cache()
+            sub = [prompts[i] for i in bad]
+            step = max(1, len(sub) // 2)
+            redo = []
+            for j in range(0, len(sub), step):
+                redo += gen_safe(sub[j:j + step], n_new, temperature)
+            for i, o in zip(bad, redo):
+                outs[i] = o
+        return outs
+
     for task in json.load(open(args.tasks)):
         rows = [json.loads(l) for l in open(task["inp"]) if l.strip()]
         texts = {r["key"]: render(r["messages"]) for r in rows}
@@ -84,7 +98,7 @@ def main():
         with open(task["out"], "a") as f:
             for i in range(0, len(jobs), args.batch_size):
                 batch = jobs[i:i + args.batch_size]
-                outs = gen_batch([texts[k] for k, _ in batch], task["max_new_tokens"], task["temperature"])
+                outs = gen_safe([texts[k] for k, _ in batch], task["max_new_tokens"], task["temperature"])
                 for (k, s), o in zip(batch, outs):
                     empty += int(not o.strip())
                     f.write(json.dumps({"key": k, "sample": s, "text": o.strip()}, ensure_ascii=False) + "\n")
