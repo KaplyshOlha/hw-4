@@ -73,7 +73,7 @@ SC_K = 5
     md("## Стратегії"),
     code("""
 STRATEGIES = {
-    "zero_shot_cot": dict(mode="text", build=H.msgs_cot, n=1, temperature=0.0, max_new_tokens=512),
+    "zero_shot_cot": dict(mode="text", build=H.msgs_cot, n=1, temperature=0.0, max_new_tokens=768),
     "few_shot": dict(mode="text", build=lambda r: H.msgs_fewshot(r, pool), n=1, temperature=0.0, max_new_tokens=256),
     "tool_code": dict(mode="tool", build=H.msgs_tool, n=1, temperature=0.0, max_new_tokens=384),
     "tool_code_sc": dict(mode="tool", build=H.msgs_tool, n=SC_K, temperature=0.7, max_new_tokens=384),
@@ -158,9 +158,9 @@ for _, r in wrong.head(5).iterrows():
     print(r["skill"], "|", r["statement"][:200], "| gold:", r["answer"], "| pred:", r["pred"], "|", r["error_type"])
     print(r["text"][:400])
 """),
-    md("## Перший сабміт: найкраща стратегія без self-consistency"),
+    md("## Перший сабміт: tool use (greedy) кращої з двох моделей, бо це найшвидша стратегія для 3561 задачі"),
     code("""
-greedy = records[records["strategy"].map(lambda s: STRATEGIES[s]["n"] == 1)].sort_values("accuracy", ascending=False).iloc[0]
+greedy = records[records["strategy"] == "tool_code"].sort_values("accuracy", ascending=False).iloc[0]
 bm, bs = greedy["model"], greedy["strategy"]
 cfg = STRATEGIES[bs]
 print("test config:", bm, bs, round(greedy["accuracy"], 4))
@@ -194,6 +194,7 @@ RUN_ABLATION = True
 EPOCHS = 2
 TRAIN_BS, TRAIN_GA = 8, 2
 SC_K = 5
+TEST_SC = False
 PUSH_TO_HUB = not SMOKE
 HF_REPO_NAME = "MamayLM-Gemma-3-4B-uk-math5-lora"
 """),
@@ -325,7 +326,7 @@ best_v = max(ADAPTERS, key=lambda v: scored[f"sft_{v}"]["correct"].mean())
 BEST = ADAPTERS[best_v]
 greedy_acc = scored[f"sft_{best_v}"]["correct"].mean()
 sc_acc = evaluate(f"sft_{best_v}_sc{SC_K}", BEST, tool_rows(val, demos=False), n=SC_K, temperature=0.7)["correct"].mean()
-USE_SC = sc_acc > greedy_acc + 0.003
+USE_SC = TEST_SC and sc_acc > greedy_acc + 0.003
 res = pd.DataFrame(results)
 res.to_csv(os.path.join(OUT, "summary.csv"), index=False)
 display(res)
