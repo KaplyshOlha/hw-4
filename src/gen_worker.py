@@ -29,6 +29,20 @@ def main():
     eos = sorted({i for i in [tt.eos_token_id] + [vocab[t] for t in ("<end_of_turn>", "<|im_end|>", "<|endoftext|>") if t in vocab] if i is not None})
     print(f"model loaded, eos={eos}", flush=True)
 
+    stop_ids = set(eos) | {tt.pad_token_id}
+    special = sorted({t for t in tt.all_special_tokens if t}, key=len, reverse=True)
+
+    def decode(ids):
+        cut = []
+        for i in ids:
+            if i in stop_ids:
+                break
+            cut.append(i)
+        text = tt.decode(cut, skip_special_tokens=False)
+        for t in special:
+            text = text.replace(t, "")
+        return text
+
     def render(messages):
         try:
             return tt.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
@@ -41,12 +55,12 @@ def main():
             enc = tt(prompts, return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
             kw = dict(max_new_tokens=n_new, eos_token_id=eos, pad_token_id=tt.pad_token_id, use_cache=True)
             if temperature > 0:
-                kw.update(do_sample=True, temperature=temperature, top_p=0.95, top_k=0)
+                kw.update(do_sample=True, temperature=temperature, top_p=0.95)
             else:
                 kw.update(do_sample=False, temperature=None, top_p=None, top_k=None)
             with torch.inference_mode():
                 out = model.generate(**enc, **kw)
-            return tt.batch_decode(out[:, enc["input_ids"].shape[1]:], skip_special_tokens=True)
+            return [decode(seq) for seq in out[:, enc["input_ids"].shape[1]:].tolist()]
         except torch.cuda.OutOfMemoryError:
             torch.cuda.empty_cache()
             if len(prompts) == 1:
@@ -76,9 +90,13 @@ def main():
                     f.write(json.dumps({"key": k, "sample": s, "text": o.strip()}, ensure_ascii=False) + "\n")
                 f.flush()
                 done_n = min(i + args.batch_size, len(jobs))
+                if i == 0:
+                    print("SAMPLE OUTPUT:", repr(outs[0][:300]), flush=True)
                 print(f"{os.path.basename(task['out'])}: {done_n}/{len(jobs)} {time.time() - t0:.0f}s empty={empty}", flush=True)
-        if jobs and empty / len(jobs) > 0.2:
-            print(f"WARNING: {empty}/{len(jobs)} empty outputs", flush=True)
+        if jobs and empty / len(jobs) > 0.5:
+            os.remove(task["out"])
+            print(f"ERROR: {empty}/{len(jobs)} empty outputs", flush=True)
+            sys.exit(3)
 
 
 if __name__ == "__main__":
