@@ -427,9 +427,9 @@ else:
 
 
 def main():
-    os.makedirs(os.path.join(ROOT, "notebooks"), exist_ok=True)
+    os.makedirs(os.path.join(ROOT, "notebooks", "clean"), exist_ok=True)
     for name, cells in [("01_prompting.ipynb", NB1), ("02_distill_sft.ipynb", NB2)]:
-        with open(os.path.join(ROOT, "notebooks", name), "w") as f:
+        with open(os.path.join(ROOT, "notebooks", "clean", name), "w") as f:
             json.dump(notebook(cells), f, ensure_ascii=False, indent=1)
         print("wrote", name)
 

@@ -4,9 +4,9 @@
 
 | Шлях | Що це |
 |---|---|
-| `notebooks/01_prompting.ipynb` | Gemma-3-4B і MamayLM-4B: 4 стратегії промптингу на валідації, точність за skill, аналіз помилок, `submission_prompting.csv` |
-| `notebooks/02_distill_sft.ipynb` | Qwen3 учитель + синтетичні задачі, LoRA SFT MamayLM, валідація, `submission_sft_*.csv`, публікація адаптера на HF |
-| `notebooks/executed/` | Ті самі ноутбуки з виводом повних прогонів на Kaggle (рядки прогрес-барів прибрано) |
+| `notebooks/01_prompting.ipynb` | Gemma-3-4B і MamayLM-4B: 4 стратегії промптингу на валідації, точність за skill, аналіз помилок, `submission_prompting.csv` (з виводом повного прогону) |
+| `notebooks/02_distill_sft.ipynb` | Qwen3 учитель + синтетичні задачі, LoRA SFT MamayLM, валідація, `submission_sft_*.csv`, публікація адаптера на HF (з виводом фінального прогону) |
+| `notebooks/clean/` | Ті самі ноутбуки без виводу, зібрані з `src/`, з `SMOKE = True` для швидкої перевірки |
 | `src/hw4lib.py` | Промпти, виконання коду моделі в окремому процесі, нормалізація відповідей, голосування, запуск генерації на кількох GPU |
 | `src/gen_worker.py` | Пакетна генерація через Unsloth (один процес на GPU) |
 | `src/train_sft.py` | LoRA SFT через Unsloth + TRL, loss тільки на відповіді моделі |
@@ -16,7 +16,7 @@
 
 ## Як запустити
 
-1. Kaggle → New Notebook → File → Import Notebook → `.ipynb` з `notebooks/`.
+1. Kaggle → New Notebook → File → Import Notebook → `.ipynb` з `notebooks/clean/`.
 2. Add Input → Competitions → дані змагання.
 3. Settings: Accelerator `GPU T4 x2`, Internet `On`. Add-ons → Secrets → `HF_TOKEN` (токен типу Write, прийнята ліцензія Gemma).
 4. `SMOKE = True` → Run All (перевірка конвеєра на кількох задачах). Потім `SMOKE = False` → Save Version → Save & Run All.
@@ -33,7 +33,7 @@
 
 ## Результати на валідації (306 задач)
 
-### Промптинг (`notebooks/executed/01_prompting_run.ipynb`)
+### Промптинг (`notebooks/01_prompting.ipynb`)
 
 | Стратегія | Gemma-3-4B | MamayLM-4B |
 |---|---|---|
