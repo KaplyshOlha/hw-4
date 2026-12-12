@@ -66,10 +66,15 @@ def g_dsub(r):
 
 
 def g_dmul10(r):
-    a = rand_dec(r, 0.01, 999, r.randint(1, 3))
     k = r.choice([10, 100, 1000])
+    if r.random() < 0.25:
+        n = r.randint(11, 999)
+        return f"Обчисли: {n} : {k}", Fraction(n, k)
+    a = rand_dec(r, 0.01, 999, r.randint(1, 3))
     if r.random() < 0.5:
         return f"Обчисли: {dec_str(a)} × {k}", a * k
+    if a == a.to_integral_value():
+        return f"Обчисли: {dec_str(a)} : {k}", Fraction(int(a), k)
     return f"Обчисли: {dec_str(a)} : {k}", a / k
 
 

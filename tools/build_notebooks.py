@@ -190,7 +190,7 @@ NB2 = [
 SMOKE = True
 BATCH_SIZE = 8
 N_SYN_PER_SKILL = 30
-RUN_ABLATION = True
+RUN_ABLATION = False
 EPOCHS = 2
 TRAIN_BS, TRAIN_GA = 8, 2
 SC_K = 5
@@ -400,9 +400,9 @@ Fixed validation split: 20% of train.csv stratified by skill, seed 42, {n_val} p
 ## Usage
 Prompt format and code execution are in the homework repository (`src/hw4lib.py`, `msgs_tool(row, demos=False)` and `answers_from_texts`).
 '''
-if PUSH_TO_HUB:
+def push_to_hub():
     from huggingface_hub import HfApi
-    api = HfApi()
+    api = HfApi(token=os.environ.get("HF_TOKEN"))
     repo_id = f"{api.whoami()['name']}/{HF_REPO_NAME}"
     api.create_repo(repo_id, exist_ok=True, private=False)
     api.upload_folder(folder_path=BEST, repo_id=repo_id, ignore_patterns=["ckpt/*", "README.md"])
@@ -412,6 +412,14 @@ if PUSH_TO_HUB:
                        teacher=H.TEACHER, r=16, alpha=32, epochs=EPOCHS, bs=TRAIN_BS, ga=TRAIN_GA, n_val=len(val), table=table)
     api.upload_file(path_or_fileobj=card.encode(), path_in_repo="README.md", repo_id=repo_id)
     print("https://huggingface.co/" + repo_id)
+
+
+if PUSH_TO_HUB:
+    try:
+        push_to_hub()
+    except Exception as e:
+        print("PUSH FAILED:", type(e).__name__, str(e)[:300])
+        print("Adapter is saved in", BEST, "- fix the HF token (Write) and run push_to_hub() again")
 else:
     print("push skipped")
 """),
