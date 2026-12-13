@@ -10,7 +10,7 @@ date: 2026-12-13
 The final model is **MamayLM-Gemma-3-4B-IT + LoRA**, trained on Python solutions distilled from Qwen3-4B-Instruct-2507 and verified against the reference answers. The model writes a short plan and Python code; we execute the code and normalize the result. On the validation split it scores **100%** (98.7% before a final format fix), versus **91.5%** for the best prompting setup (Gemma-3-4B + tool use).
 
 - Adapter and model card: [KaplyshOlha/MamayLM-Gemma-3-4B-uk-math5-lora](https://huggingface.co/KaplyshOlha/MamayLM-Gemma-3-4B-uk-math5-lora)
-- Selected Kaggle submissions: `submission_sft_train_synth_k1.csv` (final run; public **[TODO]**) and the run-1 SFT submission (public **[TODO]**).
+- Selected Kaggle submissions: `submission_sft_train_synth_k1.csv` (notebook `02_distill_sft` Version 4, final run; public **0.99812**, private **0.99919**) and the run-1 SFT submission (`02_distill_sft` Version 1; public 0.99250, private 0.99358).
 
 ## Setup
 
@@ -55,7 +55,7 @@ The final model is **MamayLM-Gemma-3-4B-IT + LoRA**, trained on Python solutions
 
 **Distillation + SFT was the largest gain overall**: +13 pp over the untrained MamayLM and +7 pp over the best prompt. **Synthetic data added +0.3 pp** (one problem), within noise. **SC after SFT adds nothing**, so the test run uses one greedy pass. The 4 errors left after run 1 were all D-MUL10 format errors; run 2 added a prompt rule (integers with a non-integer quotient → `Fraction`), one demonstration and the same convention in the synthetic data. No ablation was run for these three changes.
 
-**Caveat.** The format rule was added after seeing validation errors, so 100% is optimistic; the Kaggle public score is the independent check (Table A2).
+**Caveat.** The format rule was added after seeing validation errors, so 100% is optimistic. The test set is the independent check: the final model scores 99.8% public / 99.9% private, close to validation and above run 1 (99.3%), so the fix generalized (Table A2).
 
 ## What did not work
 
@@ -83,13 +83,13 @@ Import a notebook from `notebooks/clean/` into Kaggle, add the competition data,
 | code error | 0 | 0 | 1 | 0 | 0 | 0 | 19 | 6 |
 | other | 51 | 82 | 14 | 12 | 60 | 77 | 19 | 20 |
 
-**Table A2.** Validation accuracy vs. Kaggle public score.
+**Table A2.** Validation accuracy vs. Kaggle scores.
 
-| Submission | Validation | Kaggle public |
-|---|---|---|
-| `submission_prompting.csv` (Gemma tool use) | 91.5% | [TODO] |
-| run-1 SFT submission (train + synthetic) | 98.7% | [TODO] |
-| `submission_sft_train_synth_k1.csv` (final, run 2) | 100% | [TODO] |
+| Submission (Kaggle notebook version) | Validation | Public | Private | Selected |
+|---|---|---|---|---|
+| `submission_prompting.csv` (`01-prompting` v2, Gemma tool use) | 91.5% | 0.92134 | 0.92699 | |
+| run-1 SFT, train + synthetic (`02_distill_sft` v1) | 98.7% | 0.99250 | 0.99358 | yes |
+| `submission_sft_train_synth_k1.csv` (`02_distill_sft` v4, final) | 100% | **0.99812** | **0.99919** | yes |
 
 ![Figure A1. Validation accuracy per skill for each prompting strategy](images/prompting_per_skill.png)
 
